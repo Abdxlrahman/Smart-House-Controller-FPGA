@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartHouse Controller — Zybo Z7-10 VHDL Hardware Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="chip-badge">XC7Z010</span>
+        <div>
+          <h1>SmartHouse Climate &amp; Safety Automation Controller</h1>
+          <p class="subtitle">Interactive Behavioral Simulator &bull; Digilent Zybo Z7-10 (125 MHz) &bull; PDE3115 CW1</p>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <label class="speed-control" for="sim-speed">
+          <span>Sim Rate</span>
+          <select id="sim-speed">
+            <option value="1" selected>1&times; Real-Time</option>
+            <option value="2">2&times; Fast</option>
+            <option value="4">4&times; Fast</option>
+            <option value="0.5">0.5&times; Slow-Mo</option>
+          </select>
+        </label>
+        <button id="pause-btn" class="btn-secondary" type="button">Pause Clock</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Interactive Zybo Z7-10 Board -->
+    <section class="card board-card">
+      <div class="card-header">
+        <h2>Digilent Zybo Z7-10 Virtual Board</h2>
+        <span id="state-pill" class="state-pill state-hvac">MODE_HVAC</span>
+      </div>
+
+      <div class="pcb-board">
+        <div class="pcb-silkscreen-top">
+          <span>DIGILENT &bull; ZYBO Z7-10</span>
+          <span>125 MHz CLK (K17)</span>
+        </div>
+
+        <!-- Zynq SoC & Status Readout -->
+        <div class="pcb-middle">
+          <div class="zynq-chip">
+            <div class="zynq-label">XILINX</div>
+            <div class="zynq-part">ZYNQ-7010</div>
+            <div class="zynq-sub">SmartHouse_Controller</div>
+          </div>
+
+          <!-- RGB LED 6 HUD -->
+          <div class="rgb-hud-panel">
+            <div class="panel-label">RGB LED 6 (HUD)</div>
+            <div class="rgb-led-housing">
+              <div id="rgb-led-core" class="rgb-led-core"></div>
+            </div>
+            <div class="rgb-channels">
+              <span>R: <strong id="val-rgb-r">0</strong></span>
+              <span>G: <strong id="val-rgb-g">0</strong></span>
+              <span>B: <strong id="val-rgb-b">0</strong></span>
+            </div>
+            <div id="hud-desc" class="hud-desc">5% Eco Green PWM</div>
+          </div>
+        </div>
+
+        <!-- 4 User LEDs -->
+        <div class="io-row">
+          <div class="io-group">
+            <div class="io-title">User LEDs &mdash; <code>led(3 downto 0)</code></div>
+            <div class="leds-container">
+              <div class="led-item">
+                <div id="led-3" class="user-led"></div>
+                <span>LD3<br /><small>D18</small></span>
+              </div>
+              <div class="led-item">
+                <div id="led-2" class="user-led"></div>
+                <span>LD2<br /><small>G14</small></span>
+              </div>
+              <div class="led-item">
+                <div id="led-1" class="user-led"></div>
+                <span>LD1<br /><small>M15</small></span>
+              </div>
+              <div class="led-item">
+                <div id="led-0" class="user-led"></div>
+                <span>LD0<br /><small>M14</small></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Switches & Pushbuttons -->
+        <div class="controls-grid">
+          <div class="io-group">
+            <div class="io-title">Slide Switches &mdash; <code>sw(3 downto 0)</code></div>
+            <div class="switches-container">
+              <button class="switch-unit" data-sw="3" type="button" aria-pressed="false">
+                <div class="switch-track"><div class="switch-thumb"></div></div>
+                <span class="io-name">SW3</span>
+                <span class="io-pin">T16 &bull; ROM</span>
+              </button>
+              <button class="switch-unit" data-sw="2" type="button" aria-pressed="false">
+                <div class="switch-track"><div class="switch-thumb"></div></div>
+                <span class="io-name">SW2</span>
+                <span class="io-pin">W13 &bull; Spd</span>
+              </button>
+              <button class="switch-unit" data-sw="1" type="button" aria-pressed="false">
+                <div class="switch-track"><div class="switch-thumb"></div></div>
+                <span class="io-name">SW1</span>
+                <span class="io-pin">P15 &bull; Mode</span>
+              </button>
+              <button class="switch-unit" data-sw="0" type="button" aria-pressed="false">
+                <div class="switch-track"><div class="switch-thumb"></div></div>
+                <span class="io-name">SW0</span>
+                <span class="io-pin">G15 &bull; Mode</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="io-group">
+            <div class="io-title">Pushbuttons &mdash; <code>btn(3:1)</code> &amp; <code>btn0</code></div>
+            <div class="buttons-container">
+              <div class="btn-col">
+                <button id="btn-3" class="push-btn" data-btn="3" type="button">BTN3</button>
+                <label class="latch-toggle"><input type="checkbox" data-latch="3" /> Hold</label>
+                <span class="io-pin">Y16 (Key 3)</span>
+              </div>
+              <div class="btn-col">
+                <button id="btn-2" class="push-btn" data-btn="2" type="button">BTN2</button>
+                <label class="latch-toggle"><input type="checkbox" data-latch="2" /> Hold</label>
+                <span class="io-pin">K19 (Key 2)</span>
+              </div>
+              <div class="btn-col">
+                <button id="btn-1" class="push-btn" data-btn="1" type="button">BTN1</button>
+                <label class="latch-toggle"><input type="checkbox" data-latch="1" /> Hold</label>
+                <span class="io-pin">P16 (Key 1)</span>
+              </div>
+              <div class="btn-col">
+                <button id="btn-0" class="push-btn push-reset" data-btn="0" type="button">BTN0</button>
+                <span class="reset-tag">RESET</span>
+                <span class="io-pin">K18 (Key 0)</span>
+              </div>
+            </div>
+            <div class="interlock-bar">
+              <button id="interlock-btn" class="btn-danger" type="button" aria-pressed="false">
+                Trigger Safety Interlock (Hold BTN1+2+3)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="presets-bar">
+        <span class="presets-label">Quick Test Cases:</span>
+        <button class="preset-btn" data-sw="0000" type="button">HVAC Normal</button>
+        <button class="preset-btn" data-sw="0100" type="button">HVAC Fast</button>
+        <button class="preset-btn" data-sw="0001" type="button">Scanner Normal</button>
+        <button class="preset-btn" data-sw="0101" type="button">Scanner Fast</button>
+        <button class="preset-btn" data-sw="0010" type="button">Welcome Gamma</button>
+        <button class="preset-btn" data-sw="1010" type="button">Welcome Linear</button>
+        <button class="preset-btn" data-sw="0011" type="button">Alert Strobe</button>
+      </div>
+    </section>
+
+    <!-- Right Column: Internals, ROM Curve & Live Logic Analyzer -->
+    <section class="right-col">
+      <div class="card telemetry-card">
+        <div class="card-header">
+          <h2>FSM &amp; Datapath Registers</h2>
+          <code id="sim-time-readout">t = 0.00 s</code>
+        </div>
+        <div class="telemetry-grid">
+          <div class="metric">
+            <span class="metric-label">current_state</span>
+            <strong id="reg-state" class="metric-value">MODE_HVAC</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">sw(3 downto 0)</span>
+            <strong id="reg-sw" class="metric-value">0000</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">led(3 downto 0)</span>
+            <strong id="reg-led" class="metric-value">0001</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">direction</span>
+            <strong id="reg-dir" class="metric-value">0 (Left &rarr; LD3)</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">CLK Divider Limit</span>
+            <strong id="reg-speed" class="metric-value">62,500,000 (0.50 s)</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">emergency</span>
+            <strong id="reg-emerg" class="metric-value">0 (Normal)</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">ROM Page / Addr</span>
+            <strong id="reg-rom" class="metric-value">P0 / 00</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">PWM duty_cycle</span>
+            <strong id="reg-duty" class="metric-value">51 / 1023 (5.0%)</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card rom-card">
+        <div class="card-header">
+          <h2>Waveform ROM LUT (2 &times; 32 &times; 10-bit)</h2>
+          <span id="rom-page-label" class="badge-muted">Page 0: Exponential Gamma</span>
+        </div>
+        <canvas id="rom-canvas" width="600" height="140"></canvas>
+      </div>
+
+      <div class="card wave-card">
+        <div class="card-header">
+          <h2>Live Timing Waveform (XSim Style)</h2>
+          <button id="clear-wave-btn" class="btn-secondary btn-sm" type="button">Clear Trace</button>
+        </div>
+        <canvas id="wave-canvas" width="600" height="220"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Behavioral model derived directly from
+      <code>SmartHouse_Controller</code> (<code>SmartHouse_Control_Unit</code>, <code>SmartHouse_Waveform_ROM</code>, <code>SmartHouse_Output_Unit</code>).
+      Keyboard shortcuts: <kbd>0</kbd> Reset, <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> Pushbuttons.
+    </p>
+  </footer>
+
+  <script src="simulator.js"></script>
+</body>
+</html>
